@@ -85,10 +85,11 @@ def since_epoch(repo_dir, since):
 
 def older_keys(repo_dir, branch, since, patterns, ignore_re=None, wanted=None):
     """Task keys with a commit before `since`: those tasks began outside the window, so their
-    in-window commits would give a late start and a short duration. Streams the log and stops once
+    in-window commits would give a late start and a short duration. `since` is `@<epoch>`. Streams the log and stops once
     every key in `wanted` is found. A key reused from long ago (an old "refs #123") drops today's task."""
     fmt = UNIT.join(["%ae", "%s", "%b"]) + REC
-    proc = subprocess.Popen(["git", "-C", repo_dir, "log", branch, "--no-merges", f"--until={since}", f"--format={fmt}"],
+    before = f"@{int(since[1:]) - 1}"  # git includes both ends, and a commit exactly at `since` is in the window
+    proc = subprocess.Popen(["git", "-C", repo_dir, "log", branch, "--no-merges", f"--until={before}", f"--format={fmt}"],
                             stdout=subprocess.PIPE, text=True)
     keys, buf, early = set(), "", False
     try:

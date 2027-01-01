@@ -592,6 +592,7 @@ class GitSource(unittest.TestCase):
             git = lambda *args, **kw: subprocess.run(["git", "-C", d, *args], check=True, capture_output=True, env={**env, **kw})
             git("init", "-q")
             for i, (msg, when) in enumerate([("ABC-1 old", "2026-08-03T09:00:00+00:00"), ("ABC-2 old", "2026-08-04T09:00:00+00:00"),
+                                             ("ABC-4 exactly on the edge", "2026-10-01T00:00:00+00:00"),
                                              ("ABC-3 new", "2026-10-05T09:00:00+00:00")]):
                 Path(d, f"f{i}.txt").write_text("x\n")
                 git("add", ".")
