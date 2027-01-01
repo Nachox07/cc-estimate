@@ -213,11 +213,9 @@ time mostly measures waiting, not effort, so don't use any of it to compare peop
 
 ## Status and roadmap
 
-v0.1.1. Planned work:
-- Jira and Linear API sources.
-- Splitting cycle time into active work and waiting.
-- Similar-task retrieval to show the closest finished tasks beside the range.
-- A split / keep / merge check for tasks that are too big or too small.
+v0.1.1. New features are on hold until a [usage trial](docs/usage-trial.md) shows that the estimates
+change real decisions. That page lists the parked work: a Jira source, splitting cycle time into active
+work and waiting, and a split / keep / merge check.
 
 ## Credits
 
