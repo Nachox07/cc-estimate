@@ -177,6 +177,54 @@ with total lines instead of product-code lines scores 272.6, so counting tests m
 size is huge, and much of a PR's life on a volunteer-run project is waiting for a maintainer. Size
 does not predict that wait.
 
+## Rerun after the window fix, and a failed idea (2027-01-01)
+
+Same window, fetched again (1,670 PRs, 1,549 tasks), with the window cut from
+[#20](https://github.com/Nachox07/cc-estimate/pull/20). The learned horizon is 53.2 days and the tool warns
+that six months is too short for this repo. 101 tasks are dropped on the left and 574 on the right,
+which leaves 874 (135 locked, from 2026-07-15).
+
+```text
+== LOCKED · all tasks ==
+  method                         n  cover  width_h medAE_h  winkler fallbk
+  baseline: repo               135   0.98    304.1    10.1    323.7   0.00
+  baseline: trailing 30d       135   0.69    428.7    37.5    456.9   0.00
+  baseline: same author        135   0.90    309.8     9.0    351.2   0.31
+  size                         135   0.90    220.3    15.9    301.2   0.02
+  size+kind                    135   0.90    222.1    15.9    293.0   0.07
+  size+kind x pace             135   0.90    272.5    20.2    382.3   0.07
+```
+
+Size is 7% better than the repo baseline: a small gain, on ranges still far too wide to plan with.
+`size+kind x pace` was the best row in the biased run and is the second worst here, so that earlier
+win should not be trusted.
+
+**Does the review queue predict the wait?** [#25](https://github.com/Nachox07/cc-estimate/pull/25)
+splits cycle time at "ready for review" and estimates the wait from how many PRs are already waiting on
+the same reviewers. It did well in simulation, where the wait is generated from the queue. Here it is on
+pandas tasks that started inside the window, with `--censor-days 60` (850 tasks: 520 tune, 130 locked).
+Winkler score on the wait, lower is better:
+
+| method | tune | locked |
+|---|---|---|
+| baseline: repo | 447.1 | 232.4 |
+| baseline: same author | 429.5 | 214.8 |
+| size | 448.4 | 240.0 |
+| queue at start | 474.9 | 313.9 |
+| queue at ready | 468.9 | 284.5 |
+| Kaplan-Meier | 515.1 | 728.2 |
+| Kaplan-Meier + queue | 524.9 | 669.3 |
+
+Nothing based on the queue beats the plain baseline, so #25 is not merged. This is no evidence for the
+idea, not proof against it:
+
+- Few pandas PRs name a reviewer by the time they are ready: about 17% of the scored tasks. The rest
+  fall back to the number of all PRs waiting in the repo, so a real reviewer queue was barely tested.
+- Kaplan-Meier also counts PRs that never merged, while the score covers merged tasks only. Part of its
+  gap comes from that.
+- On the full biased run the locked slice put the queue slightly ahead (236.7 against 251.0) while the
+  tune slice put it behind (483.6 against 423.7). Reading only the locked row would have misled.
+
 ## Caveats
 
 - Cycle time here is mostly waiting (review, maintainer availability, CI), not effort. Many tasks
